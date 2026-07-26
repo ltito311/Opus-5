@@ -13,26 +13,36 @@ Open `index.html` in any modern browser — desktop or phone.
 | Tap an ingredient chip (or its appliance) | Starts that item cooking in a free slot |
 | Tap food when its ring reads READY | Plates it |
 | Tap a plate | Sends that dish to the customer who needs it most urgently |
-| Tap a customer | Hands over every plated item their order still needs |
+| Tap a customer | Hands over everything their order still needs |
 | Tap the trash bin | Dumps the whole plating board |
 | Tap burnt food | Bins it |
 
-Serve fast for bigger tips, chain quick serves for a combo multiplier. Five
-walkouts and the kitchen closes. Keyboard: `Space` starts/pauses, `M` mutes.
+The drink dispenser pours by itself and serves straight from the machine, so
+drinks cost no taps and never occupy a plate. Every item handed to a customer
+refills part of their patience meter, so chipping away at a big order keeps
+them happy. Serve fast for bigger tips, chain quick serves for a combo
+multiplier. Five walkouts and the kitchen closes. Keyboard: `Space`
+starts/pauses, `M` mutes.
 
 ## Level design
 
-100 seconds, escalating spawn rate, three stars at **$1600 / $2300 / $3050**.
-Tuned against a scripted bot constrained by a realistic tap budget, where every
-cook / plate / serve costs exactly one tap:
+Every knob that shapes difficulty lives in the `LEVELS` table near the top of
+the game code — spawn rate, patience, per-station slot counts, cook and burn
+times, prices, star targets. Tuning a level is a data edit, and adding one is a
+new entry.
+
+Level 1 is 100 seconds with three stars at **$1100 / $1900 / $2800**. Tuned
+against a scripted bot constrained by a realistic tap budget, where every cook,
+plate and serve costs exactly one tap:
 
 | Player | Coins | Result |
 | --- | --- | --- |
-| Expert (4.5 taps/s) | ~3900 | 3 stars |
-| Sharp (3.2 taps/s) | ~3400 | 3 stars |
-| Decent (2.4 taps/s) | ~2470 | 2 stars |
-| Average (1.8 taps/s) | ~1680 | 1 star |
-| Sloppy (1.2 taps/s) | ~970 | fails |
+| 3.2 taps/s | ~4000 | 3 stars |
+| 2.4 taps/s | ~3660 | 3 stars |
+| 1.8 taps/s | ~2780 | 2-3 stars |
+| 1.2 taps/s | ~1860 | 1-2 stars |
+| 0.9 taps/s | ~1260 | 1 star |
+| 0.6 taps/s | ~750 | fails |
 
 ## Technical notes
 
