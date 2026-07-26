@@ -23,10 +23,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # enablement:true turns Pages on via the API, so no manual settings step
+      # Pages must already be enabled: Settings -> Pages -> Source: GitHub Actions.
+      # The Actions token is not permitted to create the site itself.
       - uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       # the game is a single self-contained file; ship it plus the README
       - uses: actions/upload-pages-artifact@v3
