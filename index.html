@@ -1866,10 +1866,33 @@ function buildBackdrop(){
     bottle(kx+2,'#D8402E'); bottle(kx+26,'#E8B02A');
   })();
 
-  /* ---------------- prep bar (foreground work surface) ---------------- */
+  /* ------------- prep bar: a counter that recedes toward the pass -------
+     Built as a trapezoid — narrow at the far edge, wide at the near edge —
+     with the three working rows sunk into it as recessed lanes, so the whole
+     surface reads as one continuous counter instead of floating furniture. */
   const py = cy+slab+face+4;
-  c.fillStyle = lgrad(c,0,py,0,VH,[[0,V.prep[1]],[.10,V.prep[0]],[.42,V.prep[1]],[.75,mix(V.prep[1],V.prep[2],.6)],[1,V.prep[2]]]);
-  c.fillRect(0,py,VW,VH-py);
+  const FAR_INSET = 74;                       // how much narrower the far edge is
+  const counterX = t => lerp(FAR_INSET, -46, sat((t-py)/(VH-py)));   // left edge at depth t
+
+  c.beginPath();
+  c.moveTo(counterX(py), py); c.lineTo(VW-counterX(py), py);
+  c.lineTo(VW-counterX(VH), VH); c.lineTo(counterX(VH), VH);
+  c.closePath();
+  c.fillStyle = lgrad(c,0,py,0,VH,[[0,mix(V.prep[1],V.prep[2],.45)],[.10,V.prep[0]],[.42,V.prep[1]],[.75,mix(V.prep[1],V.prep[2],.6)],[1,V.prep[2]]]);
+  c.fill();
+  // the floor either side of the counter falls away into shadow
+  c.fillStyle = lgrad(c,0,py,0,VH,[[0,'rgba(24,12,4,.55)'],[1,'rgba(14,7,2,.75)']]);
+  c.beginPath(); c.moveTo(0,py); c.lineTo(counterX(py),py); c.lineTo(counterX(VH),VH); c.lineTo(0,VH); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(VW,py); c.lineTo(VW-counterX(py),py); c.lineTo(VW-counterX(VH),VH); c.lineTo(VW,VH); c.closePath(); c.fill();
+  // converging edge rails catch the light
+  for(const side of [0,1]){
+    c.beginPath();
+    const x0 = side ? VW-counterX(py) : counterX(py);
+    const x1 = side ? VW-counterX(VH) : counterX(VH);
+    c.moveTo(x0,py); c.lineTo(x1,VH);
+    c.lineTo(x1 + (side?-14:14), VH); c.lineTo(x0 + (side?-11:11), py); c.closePath();
+    c.fillStyle = lgrad(c,0,py,0,VH,[[0,'rgba(255,226,180,.20)'],[1,'rgba(255,226,180,.06)']]); c.fill();
+  }
   for(let i=0;i<34;i++){
     const gy = py+10+srnd()*(VH-py-20);
     c.strokeStyle=`rgba(84,52,18,${.04+srnd()*.09})`; c.lineWidth=1+srnd()*3;
@@ -1878,24 +1901,55 @@ function buildBackdrop(){
     c.stroke();
   }
   // overhang shadow from the counter
-  c.fillStyle = lgrad(c,0,py,0,py+58,[[0,'rgba(48,26,8,.55)'],[1,'rgba(48,26,8,0)']]);
+  c.fillStyle = lgrad(c,0,py,0,py+58,[[0,'rgba(48,26,8,.62)'],[1,'rgba(48,26,8,0)']]);
   c.fillRect(0,py,VW,58);
+
+  /* recessed working lanes: plating, cooking, and the near ingredient well */
+  const lane = (top, bot, deep, rim) => {
+    const lx0 = counterX(top)+26, lx1 = counterX(bot)+18;
+    c.beginPath();
+    c.moveTo(lx0, top); c.lineTo(VW-lx0, top);
+    c.lineTo(VW-lx1, bot); c.lineTo(lx1, bot); c.closePath();
+    c.fillStyle = deep; c.fill();
+    // inner shadow at the far lip sells the depth
+    c.fillStyle = lgrad(c,0,top,0,top+26,[[0,'rgba(20,10,4,.5)'],[1,'rgba(20,10,4,0)']]);
+    c.fill();
+    // metal rim
+    c.lineWidth = 7; c.strokeStyle = rim; c.stroke();
+    c.lineWidth = 3; c.strokeStyle = 'rgba(255,246,220,.35)';
+    c.beginPath(); c.moveTo(lx0+4, top+4); c.lineTo(VW-lx0-4, top+4); c.stroke();
+  };
+  const steelRim = lgrad(c,0,py,0,VH,[[0,'#C8CED6'],[.5,'#9AA2AC'],[1,'#6E757F']]);
+  // only the near well gets a rim; the rows above are covered by their own art,
+  // so a rim there reads as scaffolding rather than a recess
+  lane(1444, VH-8, 'rgba(26,14,5,.46)', steelRim);
+  // the upper rows instead get a soft shadow trough, which reads under anything
+  for(const [t0,t1] of [[LAY.plateY-86, LAY.plateY+64],[LAY.stTop-18, LAY.stTop+LAY.stH+18]]){
+    c.fillStyle = lgrad(c,0,t0,0,t0+30,[[0,'rgba(22,11,4,.42)'],[1,'rgba(22,11,4,0)']]);
+    c.fillRect(counterX(t0)+22, t0, VW-2*(counterX(t0)+22), 30);
+    c.fillStyle = lgrad(c,0,t1-16,0,t1,[[0,'rgba(255,232,190,0)'],[1,'rgba(255,232,190,.18)']]);
+    c.fillRect(counterX(t1)+20, t1-16, VW-2*(counterX(t1)+20), 16);
+  }
   // warm pool of light on the work surface
   c.fillStyle = rgrad(c,VW/2,1310,60,VW/2,1310,620,[[0,'rgba(255,222,168,.26)'],[.55,'rgba(255,206,140,.08)'],[1,'rgba(60,32,10,.22)']]);
   c.fillRect(0,py,VW,VH-py);
 
-  /* ---------------- lower ingredient shelf band ---------------- */
+  /* the near ingredient well keeps its own darker timber */
   const iy = 1452;
-  c.fillStyle = lgrad(c,0,iy,0,VH,[[0,shade(V.prep[2],-.14)],[.14,V.prep[2]],[1,shade(V.prep[2],-.34)]]);
+  c.save();
+  c.beginPath();
+  c.moveTo(counterX(iy)+30, iy); c.lineTo(VW-counterX(iy)-30, iy);
+  c.lineTo(VW-counterX(VH)-22, VH); c.lineTo(counterX(VH)+22, VH); c.closePath();
+  c.clip();
+  c.fillStyle = lgrad(c,0,iy,0,VH,[[0,shade(V.prep[2],-.16)],[.14,V.prep[2]],[1,shade(V.prep[2],-.36)]]);
   c.fillRect(0,iy,VW,VH-iy);
-  c.fillStyle = lgrad(c,0,iy-26,0,iy+8,[[0,'rgba(40,22,6,0)'],[1,'rgba(40,22,6,.42)']]);
-  c.fillRect(0,iy-26,VW,34);
-  c.fillStyle='rgba(255,226,178,.28)'; c.fillRect(0,iy+6,VW,4);
+  c.fillStyle='rgba(255,226,178,.22)'; c.fillRect(0,iy+8,VW,4);
   for(let i=0;i<16;i++){
     const gy = iy+16+srnd()*(VH-iy-22);
     c.strokeStyle=`rgba(30,16,4,${.06+srnd()*.10})`; c.lineWidth=1+srnd()*2;
     c.beginPath(); c.moveTo(0,gy); c.bezierCurveTo(VW*.3,gy+3,VW*.7,gy-3,VW,gy+2); c.stroke();
   }
+  c.restore();
 
   SCENE.back = ocB; SCENE.front = ocF; SCENE.built = true;
 }
