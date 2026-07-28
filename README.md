@@ -24,25 +24,42 @@ them happy. Serve fast for bigger tips, chain quick serves for a combo
 multiplier. Five walkouts and the kitchen closes. Keyboard: `Space`
 starts/pauses, `M` mutes.
 
-## Level design
+## Levels
 
-Every knob that shapes difficulty lives in the `LEVELS` table near the top of
-the game code — spawn rate, patience, per-station slot counts, cook and burn
-times, prices, star targets. Tuning a level is a data edit, and adding one is a
-new entry.
+**100 levels across 8 themed venues** — Sunset Diner, Harbour Grill, Park Café,
+Midnight Express, Stadium Snack Bar, Alpine Lodge, Route 66 Stop and Neon
+Nights. Each venue repaints the same room: wall and tile colours, trim, lamp,
+counter timber and the view through the window (dusk city, sea sunset with
+sailboats, daytime park, night skyline, stadium floodlights, snowy pines,
+desert mesas, neon rain). Progress and stars are saved to local storage.
 
-Level 1 is 100 seconds with three stars at **$1100 / $1900 / $2800**. Tuned
-against a scripted bot constrained by a realistic tap budget, where every cook,
-plate and serve costs exactly one tap:
+Levels vary by goal as well as difficulty:
 
-| Player | Coins | Result |
-| --- | --- | --- |
-| 3.2 taps/s | ~4000 | 3 stars |
-| 2.4 taps/s | ~3660 | 3 stars |
-| 1.8 taps/s | ~2780 | 2-3 stars |
-| 1.2 taps/s | ~1860 | 1-2 stars |
-| 0.9 taps/s | ~1260 | 1 star |
-| 0.6 taps/s | ~750 | fails |
+| Goal | Asks for |
+| --- | --- |
+| Coins | Earn a coin total |
+| Customers | Serve a number of customers |
+| Likes | Serve customers while their patience is still above half |
+
+Some levels add a constraint that ends the shift instantly: **no burnt food**
+or **no waste**. The first venue is a deliberate on-ramp — slower arrivals,
+longer patience and more walkout headroom, easing to the normal curve by
+level 13.
+
+### Calibration
+
+Star targets are not guesses. `scratchpad/calibrate.js` drives a bot through
+every level with a realistic tap budget, where every cook, plate and serve
+costs exactly one tap. Three stars sits at ~92% of what a comfortable 1.7
+taps/s run achieves; one and two stars sit well below it. Measured across the
+whole game:
+
+| Pace | Result |
+| --- | --- |
+| 2.4 taps/s | 3 stars throughout |
+| 1.7 taps/s | ~2.9 stars average |
+| 1.2 taps/s | clears all 100 levels, 1-2 stars |
+| 0.9 taps/s | clears most of venue 1, struggles later |
 
 ## Technical notes
 
@@ -54,6 +71,9 @@ plate and serve costs exactly one tap:
 - Static art (room, three appliance bodies, serving board and plates) is baked
   into offscreen canvases; gradients are memoised. Only live effects — embers,
   frying bubbles, steam, particles, tweens — are redrawn each frame.
-- All audio is synthesised with WebAudio: filtered noise for sizzle and fryer
-  drop, bell partials for the serve ding, pitch-stepped squares for coins, and
-  a looping brown-noise room tone plus a slow warm pad for ambience.
+- All audio is synthesised with WebAudio. The music is a generated four-bar
+  loop — marimba arpeggios over a C/Am/F/G progression, soft bass on the
+  downbeats and a light shaker — scheduled ahead on the audio clock so timing
+  never depends on the render loop. It lifts with your combo chain and in the
+  closing seconds. Effects are voiced softly and share a pentatonic ladder, so
+  coins and combos always land in key.
