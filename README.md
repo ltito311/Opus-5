@@ -26,6 +26,13 @@ starts/pauses, `M` mutes.
 
 ## Levels
 
+The level-select map is painted artwork, supplied as AI-generated sprite
+sheets and embedded as WebP data URIs (~470KB) so the game stays a single
+self-contained file. Two venues use full-bleed scenes (Docks & Port, Tropical
+Archipelago), two are framed scene panels (jungle ruins, mountain peaks), and
+the cut-out tropical island has its studio backing keyed to transparent so it
+floats on the sea. Level chips lay over the art.
+
 **100 levels across 8 themed venues** — Sunset Diner, Harbour Grill, Park Café,
 Midnight Express, Stadium Snack Bar, Alpine Lodge, Route 66 Stop and Neon
 Nights. Each venue repaints the same room: wall and tile colours, trim, lamp,
