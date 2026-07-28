@@ -61,6 +61,34 @@ whole game:
 | 1.2 taps/s | clears all 100 levels, 1-2 stars |
 | 0.9 taps/s | clears most of venue 1, struggles later |
 
+## Meta loop
+
+Coins earned in service go into a wallet and buy permanent upgrades, along the
+two axes the genre teardown describes:
+
+| Axis | Upgrades |
+| --- | --- |
+| Food value | Burger, Fries, Soda prices (+15% per tier, 5 tiers) |
+| Kitchen hardware | Grill Bay and Fry Bay (+1 slot), Prep Speed, Heat Guard, Plating Board (5 → 7 plates) |
+
+**Boosters are earned, never bought** — that is the deliberate departure from
+the reference, which sells them for hard currency. Three stars grants one at
+random; two stars sometimes grants a cupcake. Extra Time, Burn Proof and
+Double Tips are armed on the level card; Cupcake is a live button that fully
+restores whoever is closest to walking out.
+
+The level card follows the reference wireframe: title plate, star track with
+targets, a goal strip (target / time / walkouts or constraint), the booster
+row with owned counts, and Upgrade + Play side by side.
+
+## Characters
+
+Customers are assembled procedurally — skin tone, hair style and colour,
+shirt, accessory, facial features, head and shoulder scale. Roughly a third of
+arrivals are one of six recognisable regulars: chef (toque), cowboy (wide-brim
+hat), punk (mohawk), elder (glasses and grey buzz), kid (smaller, capped) and
+diva (long blonde hair).
+
 ## Technical notes
 
 - Canvas 2D throughout. 900x1600 portrait virtual resolution, letterboxed to
